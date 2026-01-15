@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Square Hunter</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(270deg, #141e30, #243b55);
+    background-size: 400% 400%;
+    animation: bg 8s infinite;
+    color: white;
+    text-align: center;
+}
+
+@keyframes bg {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+.hidden { display: none; }
+
+button {
+    padding: 12px 20px;
+    font-size: 14px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background: #00ffcc;
+    margin: 5px;
+}
+
+#levels {
+    max-height: 300px;
+    overflow-y: scroll;
+    margin: 20px;
+}
+
+#gameArea {
+    position: relative;
+    width: 320px;
+    height: 320px;
+    margin: 20px auto;
+    background: rgba(0,0,0,0.4);
+    border-radius: 15px;
+}
+
+#square {
+    position: absolute;
+    background: #00ffcc;
+    border-radius: 8px;
+    display: none;
+    box-shadow: 0 0 15px #00ffcc;
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div id="menu">
+    <h1>🎮 SQUARE HUNTER</h1>
+    <p>Sélectionne un niveau</p>
+    <div id="levels"></div>
+</div>
+
+<!-- JEU -->
+<div id="game" class="hidden">
+    <p>Niveau <span id="lvl"></span> | Score <span id="score">0</span> | Temps <span id="time"></span>s</p>
+    <div id="gameArea">
+        <div id="square"></div>
+    </div>
+</div>
+
+<!-- SONS -->
+<audio id="music" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
+<audio id="hit" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+<audio id="end" src="https://www.soundjay.com/misc/sounds/fail-buzzer-02.mp3"></audio>
+
+<script>
+const levelsDiv = document.getElementById("levels");
+const game = document.getElementById("game");
+const menu = document.getElementById("menu");
+const square = document.getElementById("square");
+const gameArea = document.getElementById("gameArea");
+
+const music = document.getElementById("music");
+const hit = document.getElementById("hit");
+const end = document.getElementById("end");
+
+let score = 0, time = 0, speed = 0, size = 0;
+let timer, moveTimer;
+
+// GÉNÉRATION DES 500 NIVEAUX
+for (let i = 1; i <= 500; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = "Niveau " + i;
+    btn.onclick = () => startLevel(i);
+    levelsDiv.appendChild(btn);
+}
+
+function startLevel(level) {
+    menu.classList.add("hidden");
+    game.classList.remove("hidden");
+
+    document.getElementById("lvl").textContent = level;
+
+    // CALCUL DIFFICULTÉ
+    time = Math.max(5, 40 - Math.floor(level / 15));
+    speed = Math.max(200, 1200 - level * 2);
+    size = Math.max(15, 60 - Math.floor(level / 10));
+
+    square.style.width = size + "px";
+    square.style.height = size + "px";
+
+    score = 0;
+    document.getElementById("score").textContent = score;
+    document.getElementById("time").textContent = time;
+
+    music.volume = 0.4;
+    music.play();
+
+    square.style.display = "block";
+    moveSquare();
+
+    timer = setInterval(() => {
+        time--;
+        document.getElementById("time").textContent = time;
+        if (time <= 0) endGame();
+    }, 1000);
+
+    moveTimer = setInterval(moveSquare, speed);
+}
+
+function moveSquare() {
+    square.style.left = Math.random() * (320 - size) + "px";
+    square.style.top = Math.random() * (320 - size) + "px";
+}
+
+square.onclick = () => {
+    score++;
+    document.getElementById("score").textContent = score;
+    hit.currentTime = 0;
+    hit.play();
+    moveSquare();
+};
+
+function endGame() {
+    clearInterval(timer);
+    clearInterval(moveTimer);
+    square.style.display = "none";
+    music.pause();
+    end.play();
+    alert("FIN\nScore : " + score);
+    location.reload();
+}
+</script>
+
+</body>
+</html>
+
